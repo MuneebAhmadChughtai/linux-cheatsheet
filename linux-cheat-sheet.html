@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux Command Cheat Sheet</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:12px;color:#1a1a1a;background:#f5f4f0;padding:12px}
+h1{font-size:18px;font-weight:600;color:#1a1a1a}
+.sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px 0}
+.section{border:1px solid #c8c6be;border-radius:6px;overflow:hidden;background:#fff}
+.sh{padding:5px 8px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:5px}
+.sh svg{width:12px;height:12px;flex-shrink:0}
+.rows{padding:2px 0}
+.row{display:flex;align-items:baseline;padding:2px 8px;border-bottom:1px solid #e8e6de;line-height:1.35}
+.row:last-child{border-bottom:none}
+.cmd{font-family:'Courier New',Courier,monospace;font-size:11px;font-weight:700;min-width:0;flex-shrink:0;margin-right:6px;white-space:nowrap}
+.desc{font-size:10.5px;color:#555;flex:1;min-width:0}
+.span2{grid-column:span 2}
+.span3{grid-column:span 3}
+.span4{grid-column:span 4}
+.title-bar{grid-column:span 4;display:flex;align-items:flex-start;justify-content:space-between;padding:4px 2px 6px;border-bottom:1px solid #c8c6be;margin-bottom:2px}
+.title-bar p{font-size:11px;color:#666;margin-top:2px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.leg-item{display:flex;align-items:center;gap:4px;font-size:10px;color:#555}
+.leg-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.divider{grid-column:span 4;height:1px;background:#c8c6be;margin:2px 0}
+
+/* NAV - blue */
+.s-nav .sh{background:#deedf9;color:#0d4a8a}
+.s-nav .cmd{color:#185FA5}
+/* FILE - green */
+.s-file .sh{background:#ddf0e6;color:#2a5e18}
+.s-file .cmd{color:#2a6012}
+/* PERM - amber */
+.s-perm .sh{background:#fdefd5;color:#5a2e05}
+.s-perm .cmd{color:#7a4008}
+/* PROC - red */
+.s-proc .sh{background:#fde8e8;color:#6b1a1a}
+.s-proc .cmd{color:#922020}
+/* NET - purple */
+.s-net .sh{background:#eceafa;color:#2e2480}
+.s-net .cmd{color:#4038a8}
+/* USR - pink */
+.s-usr .sh{background:#fce8f0;color:#3d0f20}
+.s-usr .cmd{color:#882040}
+/* PKG - teal */
+.s-pkg .sh{background:#d8f2ea;color:#06402e}
+.s-pkg .cmd{color:#0b5c40}
+/* SYS - gray */
+.s-sys .sh{background:#ebebeb;color:#333}
+.s-sys .cmd{color:#333}
+/* DISK - coral */
+.s-disk .sh{background:#fde6dc;color:#3d1508}
+.s-disk .cmd{color:#882010}
+/* TXT - indigo */
+.s-txt .sh{background:#eceafa;color:#1e1868}
+.s-txt .cmd{color:#3830a0}
+/* SSH - green-dark */
+.s-ssh .sh{background:#ddf0e6;color:#0e2e10}
+.s-ssh .cmd{color:#1a5018}
+/* SVC - dark red */
+.s-svc .sh{background:#fde8e8;color:#3d0f0f}
+.s-svc .cmd{color:#6b1a1a}
+/* SH - amber-dark */
+.s-sh .sh{background:#fdefd5;color:#331800}
+.s-sh .cmd{color:#5a2e05}
+/* GREP - blue */
+.s-grep .sh{background:#deedf9;color:#0d3a6a}
+.s-grep .cmd{color:#144880}
+
+/* Permission blocks */
+.perm-visual{display:flex;gap:4px;padding:6px 8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #e8e6de}
+.perm-group{display:flex;gap:2px}
+.pb{width:18px;height:18px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:700}
+.pb-on{background:#fdefd5;color:#7a4008;border:1px solid #f5c878}
+.pb-off{background:#f0eeea;color:#999;border:1px solid #ddd}
+.pb-lbl{font-size:9px;color:#888;text-align:center;margin-top:1px}
+.perm-lbl{font-size:9.5px;color:#555;margin-right:2px;white-space:nowrap}
+
+/* Octal grid */
+.octal-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+.oc{text-align:center;padding:3px 4px;border-right:1px solid #e8e6de;border-bottom:1px solid #e8e6de}
+.oc:nth-child(4n){border-right:none}
+.oc:nth-last-child(-n+4){border-bottom:none}
+.oc-n{font-family:'Courier New',monospace;font-size:12px;font-weight:700;color:#7a4008}
+.oc-d{font-size:9px;color:#666;font-family:'Courier New',monospace}
+
+/* Pipe symbols */
+.pipe-row{display:flex;align-items:center;gap:6px;padding:2px 8px;border-bottom:1px solid #e8e6de}
+.pipe-row:last-child{border-bottom:none}
+.pipe-sym{font-family:'Courier New',monospace;font-size:13px;font-weight:700;color:#7a4008;flex-shrink:0;width:38px}
+
+/* Package tabs */
+.pkg-tabs{display:flex;border-bottom:1px solid #c8c6be}
+.pkg-tab{flex:1;text-align:center;padding:4px 2px;font-size:10px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;background:none;border-top:none;border-left:none;border-right:none;color:#888}
+.pkg-tab.active{border-bottom:2px solid #333;color:#1a1a1a}
+.pkg-panel{display:none}
+.pkg-panel.active{display:block}
+
+/* Sig box */
+.sig-box{background:#f5f4f0;border-radius:4px;font-family:'Courier New',monospace;font-size:10px;padding:5px 8px;margin:4px 8px;color:#444;line-height:1.5;border:1px solid #ddd}
+
+/* FS tree */
+.fs-tree{font-family:'Courier New',monospace;font-size:10.5px;padding:5px 8px;line-height:1.6;color:#333}
+.fs-d{color:#185FA5;font-weight:600}
+.fs-note{color:#888;font-size:10px}
+
+/* KV rows */
+.kv{display:flex;justify-content:space-between;padding:2px 8px;border-bottom:1px solid #e8e6de;font-size:10.5px}
+.kv:last-child{border-bottom:none}
+.kv-k{color:#666}
+.kv-v{font-family:'Courier New',monospace;font-size:10px;color:#333}
+
+/* two-col inside section */
+.two-col{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #e8e6de}
+.two-col>div:first-child{border-right:1px solid #e8e6de}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<div class="title-bar">
+  <div>
+    <h1>Linux Command Reference</h1>
+    <p>Comprehensive cheat sheet · Navigation · Files · Permissions · Processes · Network · Users · Packages · Disk · SSH · Systemd</p>
+    <div class="legend" style="margin-top:6px">
+      <div class="leg-item"><div class="leg-dot" style="background:#185FA5"></div>Navigation</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#2a6012"></div>Files</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#7a4008"></div>Permissions</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#922020"></div>Processes</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#4038a8"></div>Network</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#0b5c40"></div>Packages</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#882010"></div>Disk</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#6b1a1a"></div>Services</div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="section s-nav">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><path d="M2 6h8M6 2l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Navigation
+  </div>
+  <div class="rows">
+    <div class="row"><span class="cmd">pwd</span><span class="desc">print working directory</span></div>
+    <div class="row"><span class="cmd">cd ~</span><span class="desc">go to home directory</span></div>
+    <div class="row"><span class="cmd">cd -</span><span class="desc">go to previous directory</span></div>
+    <div class="row"><span class="cmd">cd ..</span><span class="desc">go up one level</span></div>
+    <div class="row"><span class="cmd">ls -la</span><span class="desc">list all files + hidden, long</span></div>
+    <div class="row"><span class="cmd">ls -lh</span><span class="desc">human-readable sizes</span></div>
+    <div class="row"><span class="cmd">ls -lt</span><span class="desc">sort by modification time</span></div>
+    <div class="row"><span class="cmd">ls -R</span><span class="desc">recursive listing</span></div>
+    <div class="row"><span class="cmd">tree -L 2</span><span class="desc">directory tree, 2 levels deep</span></div>
+    <div class="row"><span class="cmd">pushd / popd</span><span class="desc">push/pop directory stack</span></div>
+    <div class="row"><span class="cmd">dirs -v</span><span class="desc">show directory stack</span></div>
+  </div>
+</div>
+
+<!-- FILES -->
+<div class="section s-file">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><path d="M2 2h5l3 3v5H2V2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 2v3h3" stroke="currentColor" stroke-width="1.2"/></svg>
+    File Operations
+  </div>
+  <div class="rows">
+    <div class="row"><span class="cmd">cp -r src dst</span><span class="desc">copy recursively</span></div>
+    <div class="row"><span class="cmd">cp -p</span><span class="desc">preserve timestamps/permissions</span></div>
+    <div class="row"><span class="cmd">mv src dst</span><span class="desc">move / rename</span></div>
+    <div class="row"><span class="cmd">rm -rf dir</span><span class="desc">remove directory recursively</span></div>
+    <div class="row"><span class="cmd">mkdir -p a/b/c</span><span class="desc">create nested directories</span></div>
+    <div class="row"><span class="cmd">touch file</span><span class="desc">create empty file / update mtime</span></div>
+    <div class="row"><span class="cmd">ln -s src lnk</span><span class="desc">create symbolic link</span></div>
+    <div class="row"><span class="cmd">ln src lnk</span><span class="desc">create hard link</span></div>
+    <div class="row"><span class="cmd">find / -name "*.log"</span><span class="desc">find by name</span></div>
+    <div class="row"><span class="cmd">find . -mtime -7</span><span class="desc">modified in last 7 days</span></div>
+    <div class="row"><span class="cmd">find . -size +100M</span><span class="desc">files larger than 100 MB</span></div>
+    <div class="row"><span class="cmd">locate file</span><span class="desc">fast search via db</span></div>
+    <div class="row"><span class="cmd">stat file</span><span class="desc">detailed file metadata</span></div>
+    <div class="row"><span class="cmd">file myfile</span><span class="desc">detect file type</span></div>
+    <div class="row"><span class="cmd">wc -l file</span><span class="desc">count lines</span></div>
+  </div>
+</div>
+
+<!-- FS TREE -->
+<div class="section s-nav">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M4 4h4M4 6h3M4 8h2" stroke="currentColor" stroke-width="1.2"/></svg>
+    Filesystem Layout
+  </div>
+  <div class="fs-tree">
+    <span class="fs-d">/</span> <span class="fs-note">root</span><br>
+    ├ <span class="fs-d">bin</span> <span class="fs-note">essential user binaries</span><br>
+    ├ <span class="fs-d">boot</span> <span class="fs-note">bootloader, kernel</span><br>
+    ├ <span class="fs-d">dev</span> <span class="fs-note">device files</span><br>
+    ├ <span class="fs-d">etc</span> <span class="fs-note">system config files</span><br>
+    ├ <span class="fs-d">home</span> <span class="fs-note">user home directories</span><br>
+    ├ <span class="fs-d">lib</span> <span class="fs-note">shared libraries</span><br>
+    ├ <span class="fs-d">media</span> <span class="fs-note">removable media mounts</span><br>
+    ├ <span class="fs-d">mnt</span> <span class="fs-note">temporary mounts</span><br>
+    ├ <span class="fs-d">opt</span> <span class="fs-note">optional/third-party apps</span><br>
+    ├ <span class="fs-d">proc</span> <span class="fs-note">virtual process info</span><br>
+    ├ <span class="fs-d">root</span> <span class="fs-note">root user home</span><br>
+    ├ <span class="fs-d">run</span> <span class="fs-note">runtime data (since boot)</span><br>
+    ├ <span class="fs-d">sbin</span> <span class="fs-note">system administration bins</span><br>
+    ├ <span class="fs-d">srv</span> <span class="fs-note">service data</span><br>
+    ├ <span class="fs-d">sys</span> <span class="fs-note">kernel/hardware info</span><br>
+    ├ <span class="fs-d">tmp</span> <span class="fs-note">temporary files (cleared)</span><br>
+    ├ <span class="fs-d">usr</span> <span class="fs-note">user programs &amp; data</span><br>
+    └ <span class="fs-d">var</span> <span class="fs-note">logs, spool, variable data</span><br>
+  </div>
+</div>
+
+<!-- TEXT VIEWING -->
+<div class="section s-txt">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><path d="M2 3h8M2 5h8M2 7h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    Viewing &amp; Text
+  </div>
+  <div class="rows">
+    <div class="row"><span class="cmd">cat file</span><span class="desc">print file contents</span></div>
+    <div class="row"><span class="cmd">less file</span><span class="desc">paginated viewer (q to quit)</span></div>
+    <div class="row"><span class="cmd">head -n 20</span><span class="desc">first 20 lines</span></div>
+    <div class="row"><span class="cmd">tail -n 20</span><span class="desc">last 20 lines</span></div>
+    <div class="row"><span class="cmd">tail -f log</span><span class="desc">follow live log output</span></div>
+    <div class="row"><span class="cmd">cut -d: -f1</span><span class="desc">cut field 1 with : delimiter</span></div>
+    <div class="row"><span class="cmd">sort -k2 -n</span><span class="desc">sort by col 2 numerically</span></div>
+    <div class="row"><span class="cmd">uniq -c</span><span class="desc">count duplicate lines</span></div>
+    <div class="row"><span class="cmd">tr -d '\n'</span><span class="desc">delete newlines</span></div>
+    <div class="row"><span class="cmd">diff a b</span><span class="desc">compare two files line by line</span></div>
+    <div class="row"><span class="cmd">diff -u a b</span><span class="desc">unified diff format</span></div>
+    <div class="row"><span class="cmd">xxd file</span><span class="desc">hex dump of file</span></div>
+  </div>
+</div>
+
+<!-- PERMISSIONS -->
+<div class="section s-perm span2">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><rect x="2" y="5" width="8" height="6" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M4 5V3.5a2 2 0 014 0V5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    Permissions &amp; Ownership
+  </div>
+  <div class="perm-visual">
+    <span class="perm-lbl">rwxrw-r-- =</span>
+    <div>
+      <div class="perm-group">
+        <div><div class="pb pb-on">r</div><div class="pb-lbl">4</div></div>
+        <div><div class="pb pb-on">w</div><div class="pb-lbl">2</div></div>
+        <div><div class="pb pb-on">x</div><div class="pb-lbl">1</div></div>
+      </div>
+      <div class="pb-lbl" style="text-align:center;margin-top:2px;font-weight:600">Owner=7</div>
+    </div>
+    <div>
+      <div class="perm-group">
+        <div><div class="pb pb-on">r</div><div class="pb-lbl">4</div></div>
+        <div><div class="pb pb-on">w</div><div class="pb-lbl">2</div></div>
+        <div><div class="pb pb-off">-</div><div class="pb-lbl">0</div></div>
+      </div>
+      <div class="pb-lbl" style="text-align:center;margin-top:2px;font-weight:600">Group=6</div>
+    </div>
+    <div>
+      <div class="perm-group">
+        <div><div class="pb pb-on">r</div><div class="pb-lbl">4</div></div>
+        <div><div class="pb pb-off">-</div><div class="pb-lbl">0</div></div>
+        <div><div class="pb pb-off">-</div><div class="pb-lbl">0</div></div>
+      </div>
+      <div class="pb-lbl" style="text-align:center;margin-top:2px;font-weight:600">Other=4</div>
+    </div>
+    <span class="perm-lbl" style="margin-left:8px;font-weight:700;font-size:11px">= 764</span>
+  </div>
+  <div class="octal-grid">
+    <div class="oc"><div class="oc-n">777</div><div class="oc-d">rwxrwxrwx</div></div>
+    <div class="oc"><div class="oc-n">755</div><div class="oc-d">rwxr-xr-x</div></div>
+    <div class="oc"><div class="oc-n">644</div><div class="oc-d">rw-r--r--</div></div>
+    <div class="oc"><div class="oc-n">600</div><div class="oc-d">rw-------</div></div>
+    <div class="oc"><div class="oc-n">400</div><div class="oc-d">r--------</div></div>
+    <div class="oc"><div class="oc-n">775</div><div class="oc-d">rwxrwxr-x</div></div>
+    <div class="oc"><div class="oc-n">664</div><div class="oc-d">rw-rw-r--</div></div>
+    <div class="oc"><div class="oc-n">000</div><div class="oc-d">---------</div></div>
+  </div>
+  <div class="rows">
+    <div class="row"><span class="cmd">chmod 755 file</span><span class="desc">set permissions via octal</span></div>
+    <div class="row"><span class="cmd">chmod u+x file</span><span class="desc">add exec for user</span></div>
+    <div class="row"><span class="cmd">chmod -R g+w dir</span><span class="desc">recursive group write</span></div>
+    <div class="row"><span class="cmd">chown usr:grp f</span><span class="desc">change owner and group</span></div>
+    <div class="row"><span class="cmd">chown -R usr dir</span><span class="desc">recursive owner change</span></div>
+    <div class="row"><span class="cmd">umask 022</span><span class="desc">set default creation mask</span></div>
+    <div class="row"><span class="cmd">getfacl file</span><span class="desc">get ACL permissions</span></div>
+    <div class="row"><span class="cmd">setfacl -m u:bob:rw</span><span class="desc">set ACL for user bob</span></div>
+    <div class="row"><span class="cmd">lsattr / chattr</span><span class="desc">list/change file attributes</span></div>
+    <div class="row"><span class="cmd">sudo -u user cmd</span><span class="desc">run cmd as another user</span></div>
+    <div class="row"><span class="cmd">visudo</span><span class="desc">safely edit /etc/sudoers</span></div>
+  </div>
+</div>
+
+<!-- PROCESS -->
+<div class="section s-proc">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.4"/><path d="M6 3v3l2 1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    Processes
+  </div>
+  <div class="rows">
+    <div class="row"><span class="cmd">ps aux</span><span class="desc">all processes (BSD style)</span></div>
+    <div class="row"><span class="cmd">ps -ef</span><span class="desc">all processes (System V)</span></div>
+    <div class="row"><span class="cmd">top</span><span class="desc">interactive process monitor</span></div>
+    <div class="row"><span class="cmd">htop</span><span class="desc">enhanced interactive top</span></div>
+    <div class="row"><span class="cmd">pgrep nginx</span><span class="desc">find PID by name</span></div>
+    <div class="row"><span class="cmd">kill -9 PID</span><span class="desc">force kill process</span></div>
+    <div class="row"><span class="cmd">kill -15 PID</span><span class="desc">graceful terminate (SIGTERM)</span></div>
+    <div class="row"><span class="cmd">killall proc</span><span class="desc">kill all by name</span></div>
+    <div class="row"><span class="cmd">pkill -f pattern</span><span class="desc">kill by command pattern</span></div>
+    <div class="row"><span class="cmd">nice -n 10 cmd</span><span class="desc">run with lower priority</span></div>
+    <div class="row"><span class="cmd">renice -5 PID</span><span class="desc">change priority of running proc</span></div>
+    <div class="row"><span class="cmd">nohup cmd &amp;</span><span class="desc">run immune to hangup</span></div>
+    <div class="row"><span class="cmd">bg / fg</span><span class="desc">background / foreground job</span></div>
+    <div class="row"><span class="cmd">jobs -l</span><span class="desc">list current shell jobs</span></div>
+    <div class="row"><span class="cmd">lsof -p PID</span><span class="desc">files open by process</span></div>
+    <div class="row"><span class="cmd">strace -p PID</span><span class="desc">trace syscalls of process</span></div>
+  </div>
+</div>
+
+<!-- NETWORK -->
+<div class="section s-net">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="1.5" stroke="currentColor" stroke-width="1.2"/><circle cx="6" cy="2" r="1" stroke="currentColor" stroke-width="1"/><circle cx="10" cy="9" r="1" stroke="currentColor" stroke-width="1"/><circle cx="2" cy="9" r="1" stroke="currentColor" stroke-width="1"/><path d="M6 3.5V4.5M8.8 8L7.2 7M5 7 3.2 8" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+    Networking
+  </div>
+  <div class="rows">
+    <div class="row"><span class="cmd">ip addr</span><span class="desc">show IP addresses</span></div>
+    <div class="row"><span class="cmd">ip link</span><span class="desc">show network interfaces</span></div>
+    <div class="row"><span class="cmd">ip route</span><span class="desc">show routing table</span></div>
+    <div class="row"><span class="cmd">ss -tuln</span><span class="desc">sockets: TCP/UDP listening</span></div>
+    <div class="row"><span class="cmd">ss -tp</span><span class="desc">TCP with process names</span></div>
+    <div class="row"><span class="cmd">ping -c4 host</span><span class="desc">ping 4 times</span></div>
+    <div class="row"><span class="cmd">traceroute host</span><span class="desc">trace packet route</span></div>
+    <div class="row"><span class="cmd">nslookup host</span><span class="desc">DNS query</span></div>
+    <div class="row"><span class="cmd">dig host A</span><span class="desc">DNS lookup (A record)</span></div>
+    <div class="row"><span class="cmd">dig +short host</span><span class="desc">quick DNS result</span></div>
+    <div class="row"><span class="cmd">curl -I url</span><span class="desc">HTTP headers only</span></div>
+    <div class="row"><span class="cmd">curl -O url</span><span class="desc">download file</span></div>
+    <div class="row"><span class="cmd">wget -c url</span><span class="desc">download, resume if partial</span></div>
+    <div class="row"><span class="cmd">nc -zv host port</span><span class="desc">check if port is open</span></div>
+    <div class="row"><span class="cmd">iptables -L -n</span><span class="desc">list firewall rules</span></div>
+    <div class="row"><span class="cmd">ufw allow 80/tcp</span><span class="desc">UFW: allow port 80</span></div>
+    <div class="row"><span class="cmd">netstat -rn</span><span class="desc">routing table (legacy)</span></div>
+  </div>
+</div>
+
+<!-- GREP/SED/AWK -->
+<div class="section s-grep">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><circle cx="5" cy="5" r="3.5" stroke="currentColor" stroke-width="1.4"/><path d="M8 8l2.5 2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    grep / sed / awk
+  </div>
+  <div class="rows">
+    <div class="row"><span class="cmd">grep -r "pat" .</span><span class="desc">recursive search in directory</span></div>
+    <div class="row"><span class="cmd">grep -i pat</span><span class="desc">case-insensitive search</span></div>
+    <div class="row"><span class="cmd">grep -v pat</span><span class="desc">invert match (exclude)</span></div>
+    <div class="row"><span class="cmd">grep -n pat</span><span class="desc">show line numbers</span></div>
+    <div class="row"><span class="cmd">grep -c pat</span><span class="desc">count matching lines</span></div>
+    <div class="row"><span class="cmd">grep -E "a|b"</span><span class="desc">extended regex (OR)</span></div>
+    <div class="row"><span class="cmd">grep -o pat</span><span class="desc">print only matched part</span></div>
+    <div class="row"><span class="cmd">sed 's/a/b/g'</span><span class="desc">replace all a→b in stream</span></div>
+    <div class="row"><span class="cmd">sed -i 's/a/b/g'</span><span class="desc">in-place edit file</span></div>
+    <div class="row"><span class="cmd">sed -n '5,10p'</span><span class="desc">print lines 5 to 10</span></div>
+    <div class="row"><span class="cmd">sed '/pat/d'</span><span class="desc">delete lines matching pat</span></div>
+    <div class="row"><span class="cmd">awk '{print $2}'</span><span class="desc">print second column</span></div>
+    <div class="row"><span class="cmd">awk -F: '$3&gt;100'</span><span class="desc">colon delimiter, filter col 3</span></div>
+    <div class="row"><span class="cmd">awk '{sum+=$1} END{print sum}'</span><span class="desc">sum column</span></div>
+    <div class="row"><span class="cmd">awk 'NR%2==0'</span><span class="desc">print every other line</span></div>
+  </div>
+</div>
+
+<!-- ARCHIVE -->
+<div class="section s-disk">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><path d="M2 4h8l-1 6H3L2 4z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M1 4h10M5 4V2h2v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    Archive &amp; Compress
+  </div>
+  <div class="rows">
+    <div class="row"><span class="cmd">tar -czf a.tar.gz dir</span><span class="desc">create gzip archive</span></div>
+    <div class="row"><span class="cmd">tar -xzf a.tar.gz</span><span class="desc">extract gzip archive</span></div>
+    <div class="row"><span class="cmd">tar -cjf a.tar.bz2</span><span class="desc">create bzip2 archive</span></div>
+    <div class="row"><span class="cmd">tar -xjf a.tar.bz2</span><span class="desc">extract bzip2 archive</span></div>
+    <div class="row"><span class="cmd">tar -cJf a.tar.xz</span><span class="desc">create xz archive</span></div>
+    <div class="row"><span class="cmd">tar -tf a.tar.gz</span><span class="desc">list archive contents</span></div>
+    <div class="row"><span class="cmd">zip -r a.zip dir</span><span class="desc">create zip archive</span></div>
+    <div class="row"><span class="cmd">unzip a.zip -d dir</span><span class="desc">extract zip to directory</span></div>
+    <div class="row"><span class="cmd">gzip / gunzip file</span><span class="desc">compress/decompress .gz</span></div>
+    <div class="row"><span class="cmd">bzip2 / bunzip2</span><span class="desc">compress/decompress .bz2</span></div>
+    <div class="row"><span class="cmd">xz / unxz file</span><span class="desc">compress/decompress .xz</span></div>
+    <div class="row"><span class="cmd">zcat / bzcat</span><span class="desc">read compressed without extract</span></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- USER/GROUP -->
+<div class="section s-usr">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><circle cx="6" cy="3.5" r="2" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 10.5c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    User &amp; Group Mgmt
+  </div>
+  <div class="rows">
+    <div class="row"><span class="cmd">whoami</span><span class="desc">current user name</span></div>
+    <div class="row"><span class="cmd">id</span><span class="desc">UID, GID, groups</span></div>
+    <div class="row"><span class="cmd">who / w</span><span class="desc">logged-in users</span></div>
+    <div class="row"><span class="cmd">last</span><span class="desc">login history</span></div>
+    <div class="row"><span class="cmd">useradd -m user</span><span class="desc">create user with home dir</span></div>
+    <div class="row"><span class="cmd">userdel -r user</span><span class="desc">delete user + home</span></div>
+    <div class="row"><span class="cmd">usermod -aG grp u</span><span class="desc">add user to group</span></div>
+    <div class="row"><span class="cmd">passwd user</span><span class="desc">change user password</span></div>
+    <div class="row"><span class="cmd">groupadd grp</span><span class="desc">create group</span></div>
+    <div class="row"><span class="cmd">groupdel grp</span><span class="desc">delete group</span></div>
+    <div class="row"><span class="cmd">groups user</span><span class="desc">list groups of user</span></div>
+    <div class="row"><span class="cmd">su - user</span><span class="desc">switch user (login shell)</span></div>
+    <div class="row"><span class="cmd">sudo su -</span><span class="desc">switch to root shell</span></div>
+    <div class="row"><span class="cmd">cat /etc/passwd</span><span class="desc">user account info</span></div>
+    <div class="row"><span class="cmd">cat /etc/group</span><span class="desc">group info</span></div>
+  </div>
+</div>
+
+<!-- PACKAGE MGR -->
+<div class="section s-pkg span2">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><rect x="1.5" y="1.5" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 5h9" stroke="currentColor" stroke-width="1.2"/><path d="M5 5v5.5" stroke="currentColor" stroke-width="1.2"/></svg>
+    Package Management
+  </div>
+  <div class="pkg-tabs">
+    <button class="pkg-tab active" onclick="showPkg('apt',this)">apt (Debian/Ubuntu)</button>
+    <button class="pkg-tab" onclick="showPkg('yum',this)">dnf/yum (RHEL/Fedora)</button>
+    <button class="pkg-tab" onclick="showPkg('pac',this)">pacman (Arch)</button>
+  </div>
+  <div id="pkg-apt" class="pkg-panel active">
+    <div class="rows">
+      <div class="row"><span class="cmd">apt update</span><span class="desc">refresh package index</span></div>
+      <div class="row"><span class="cmd">apt upgrade</span><span class="desc">upgrade all packages</span></div>
+      <div class="row"><span class="cmd">apt install pkg</span><span class="desc">install package</span></div>
+      <div class="row"><span class="cmd">apt remove pkg</span><span class="desc">remove package</span></div>
+      <div class="row"><span class="cmd">apt purge pkg</span><span class="desc">remove + config files</span></div>
+      <div class="row"><span class="cmd">apt autoremove</span><span class="desc">remove orphaned dependencies</span></div>
+      <div class="row"><span class="cmd">apt search pkg</span><span class="desc">search package</span></div>
+      <div class="row"><span class="cmd">apt show pkg</span><span class="desc">package details</span></div>
+      <div class="row"><span class="cmd">dpkg -l</span><span class="desc">list installed packages</span></div>
+      <div class="row"><span class="cmd">dpkg -i pkg.deb</span><span class="desc">install local .deb file</span></div>
+      <div class="row"><span class="cmd">apt-cache depends pkg</span><span class="desc">show dependencies</span></div>
+    </div>
+  </div>
+  <div id="pkg-yum" class="pkg-panel">
+    <div class="rows">
+      <div class="row"><span class="cmd">dnf check-update</span><span class="desc">check for updates</span></div>
+      <div class="row"><span class="cmd">dnf update</span><span class="desc">update all packages</span></div>
+      <div class="row"><span class="cmd">dnf install pkg</span><span class="desc">install package</span></div>
+      <div class="row"><span class="cmd">dnf remove pkg</span><span class="desc">remove package</span></div>
+      <div class="row"><span class="cmd">dnf search pkg</span><span class="desc">search packages</span></div>
+      <div class="row"><span class="cmd">dnf info pkg</span><span class="desc">package info</span></div>
+      <div class="row"><span class="cmd">rpm -qa</span><span class="desc">list all installed RPMs</span></div>
+      <div class="row"><span class="cmd">rpm -ivh pkg.rpm</span><span class="desc">install local .rpm file</span></div>
+      <div class="row"><span class="cmd">dnf history</span><span class="desc">transaction history</span></div>
+      <div class="row"><span class="cmd">dnf group install</span><span class="desc">install package group</span></div>
+      <div class="row"><span class="cmd">yum repolist</span><span class="desc">list enabled repos</span></div>
+    </div>
+  </div>
+  <div id="pkg-pac" class="pkg-panel">
+    <div class="rows">
+      <div class="row"><span class="cmd">pacman -Syu</span><span class="desc">sync + full upgrade</span></div>
+      <div class="row"><span class="cmd">pacman -S pkg</span><span class="desc">install package</span></div>
+      <div class="row"><span class="cmd">pacman -R pkg</span><span class="desc">remove package</span></div>
+      <div class="row"><span class="cmd">pacman -Rs pkg</span><span class="desc">remove + orphaned deps</span></div>
+      <div class="row"><span class="cmd">pacman -Ss pkg</span><span class="desc">search in repos</span></div>
+      <div class="row"><span class="cmd">pacman -Si pkg</span><span class="desc">remote package info</span></div>
+      <div class="row"><span class="cmd">pacman -Qi pkg</span><span class="desc">local package info</span></div>
+      <div class="row"><span class="cmd">pacman -Ql pkg</span><span class="desc">list installed files</span></div>
+      <div class="row"><span class="cmd">pacman -Qo /file</span><span class="desc">which package owns file</span></div>
+      <div class="row"><span class="cmd">pacman -Sc</span><span class="desc">clean package cache</span></div>
+      <div class="row"><span class="cmd">yay -S pkg</span><span class="desc">install from AUR (yay)</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- SYSTEM INFO -->
+<div class="section s-sys">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><rect x="1" y="2" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M4 9v1M8 9v1M3 10h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    System Info
+  </div>
+  <div class="rows">
+    <div class="row"><span class="cmd">uname -a</span><span class="desc">kernel + architecture info</span></div>
+    <div class="row"><span class="cmd">uname -r</span><span class="desc">kernel version only</span></div>
+    <div class="row"><span class="cmd">hostnamectl</span><span class="desc">hostname + OS details</span></div>
+    <div class="row"><span class="cmd">cat /etc/os-release</span><span class="desc">distro info</span></div>
+    <div class="row"><span class="cmd">lscpu</span><span class="desc">CPU details</span></div>
+    <div class="row"><span class="cmd">free -h</span><span class="desc">RAM/swap usage</span></div>
+    <div class="row"><span class="cmd">vmstat 1 5</span><span class="desc">VM stats every 1s × 5</span></div>
+    <div class="row"><span class="cmd">uptime</span><span class="desc">load averages, uptime</span></div>
+    <div class="row"><span class="cmd">lshw</span><span class="desc">hardware info (verbose)</span></div>
+    <div class="row"><span class="cmd">lspci / lsusb</span><span class="desc">PCI / USB devices</span></div>
+    <div class="row"><span class="cmd">dmesg | tail</span><span class="desc">recent kernel messages</span></div>
+    <div class="row"><span class="cmd">journalctl -b</span><span class="desc">journal since last boot</span></div>
+    <div class="row"><span class="cmd">date / timedatectl</span><span class="desc">current time / timezone</span></div>
+    <div class="row"><span class="cmd">lsmem</span><span class="desc">memory ranges</span></div>
+    <div class="row"><span class="cmd">dmidecode</span><span class="desc">BIOS/hardware from DMI</span></div>
+  </div>
+</div>
+
+<!-- DISK -->
+<div class="section s-disk">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><ellipse cx="6" cy="4" rx="5" ry="2.5" stroke="currentColor" stroke-width="1.4"/><path d="M1 4v4c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V4" stroke="currentColor" stroke-width="1.4"/></svg>
+    Disk &amp; Storage
+  </div>
+  <div class="rows">
+    <div class="row"><span class="cmd">df -h</span><span class="desc">disk usage per filesystem</span></div>
+    <div class="row"><span class="cmd">df -hT</span><span class="desc">include filesystem type</span></div>
+    <div class="row"><span class="cmd">du -sh dir</span><span class="desc">total directory size</span></div>
+    <div class="row"><span class="cmd">du -h --max-d 1</span><span class="desc">size of immediate subdirs</span></div>
+    <div class="row"><span class="cmd">lsblk</span><span class="desc">block devices tree</span></div>
+    <div class="row"><span class="cmd">lsblk -f</span><span class="desc">include filesystem info</span></div>
+    <div class="row"><span class="cmd">fdisk -l</span><span class="desc">partition table (root)</span></div>
+    <div class="row"><span class="cmd">mkfs.ext4 /dev/sdX</span><span class="desc">format as ext4</span></div>
+    <div class="row"><span class="cmd">mount /dev/sdX /mnt</span><span class="desc">mount partition</span></div>
+    <div class="row"><span class="cmd">umount /mnt</span><span class="desc">unmount partition</span></div>
+    <div class="row"><span class="cmd">blkid</span><span class="desc">show UUIDs of devices</span></div>
+    <div class="row"><span class="cmd">fsck /dev/sdX</span><span class="desc">check/repair filesystem</span></div>
+    <div class="row"><span class="cmd">cat /etc/fstab</span><span class="desc">persistent mount config</span></div>
+    <div class="row"><span class="cmd">hdparm -Tt /dev/sda</span><span class="desc">disk read speed benchmark</span></div>
+    <div class="row"><span class="cmd">dd if=/dev/sda of=img</span><span class="desc">clone disk to image</span></div>
+  </div>
+</div>
+
+<!-- SSH -->
+<div class="section s-ssh">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><path d="M1 6h10M8 3l3 3-3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    SSH &amp; Remote
+  </div>
+  <div class="rows">
+    <div class="row"><span class="cmd">ssh user@host</span><span class="desc">connect to remote host</span></div>
+    <div class="row"><span class="cmd">ssh -p 2222 host</span><span class="desc">use custom port</span></div>
+    <div class="row"><span class="cmd">ssh -i key.pem h</span><span class="desc">use identity file</span></div>
+    <div class="row"><span class="cmd">ssh -L lp:h:rp</span><span class="desc">local port forwarding</span></div>
+    <div class="row"><span class="cmd">ssh -R rp:h:lp</span><span class="desc">remote port forwarding</span></div>
+    <div class="row"><span class="cmd">ssh -D 8080 host</span><span class="desc">SOCKS5 proxy via SSH</span></div>
+    <div class="row"><span class="cmd">ssh-keygen -t ed25519</span><span class="desc">generate ED25519 key pair</span></div>
+    <div class="row"><span class="cmd">ssh-copy-id user@h</span><span class="desc">install pubkey on server</span></div>
+    <div class="row"><span class="cmd">scp file user@h:~</span><span class="desc">copy file to remote</span></div>
+    <div class="row"><span class="cmd">scp -r dir user@h:</span><span class="desc">copy directory to remote</span></div>
+    <div class="row"><span class="cmd">rsync -avz src dst</span><span class="desc">sync files over SSH</span></div>
+    <div class="row"><span class="cmd">rsync --delete</span><span class="desc">delete files not in source</span></div>
+    <div class="row"><span class="cmd">ssh-agent bash</span><span class="desc">start agent shell</span></div>
+    <div class="row"><span class="cmd">ssh-add ~/.ssh/id</span><span class="desc">add key to agent</span></div>
+  </div>
+</div>
+
+<!-- SYSTEMD -->
+<div class="section s-svc">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><path d="M6 1L8 3H4L6 1zM4 3v6M8 3v6M4 9H8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Systemd &amp; Services
+  </div>
+  <div class="rows">
+    <div class="row"><span class="cmd">systemctl start svc</span><span class="desc">start a service</span></div>
+    <div class="row"><span class="cmd">systemctl stop svc</span><span class="desc">stop a service</span></div>
+    <div class="row"><span class="cmd">systemctl restart svc</span><span class="desc">restart a service</span></div>
+    <div class="row"><span class="cmd">systemctl reload svc</span><span class="desc">reload config (no restart)</span></div>
+    <div class="row"><span class="cmd">systemctl status svc</span><span class="desc">service status + recent log</span></div>
+    <div class="row"><span class="cmd">systemctl enable svc</span><span class="desc">enable at boot</span></div>
+    <div class="row"><span class="cmd">systemctl disable svc</span><span class="desc">disable at boot</span></div>
+    <div class="row"><span class="cmd">systemctl list-units</span><span class="desc">list all active units</span></div>
+    <div class="row"><span class="cmd">systemctl daemon-reload</span><span class="desc">reload unit files</span></div>
+    <div class="row"><span class="cmd">journalctl -u svc</span><span class="desc">service logs</span></div>
+    <div class="row"><span class="cmd">journalctl -f</span><span class="desc">follow system journal</span></div>
+    <div class="row"><span class="cmd">journalctl --since</span><span class="desc">"2024-01-01" since date</span></div>
+    <div class="row"><span class="cmd">systemctl poweroff</span><span class="desc">shutdown system</span></div>
+    <div class="row"><span class="cmd">systemctl reboot</span><span class="desc">reboot system</span></div>
+  </div>
+</div>
+
+<!-- SHELL & REDIRECTS -->
+<div class="section s-sh span2">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><path d="M2 3l3 3-3 3M7 9h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Shell, Pipes &amp; Redirects
+  </div>
+  <div class="two-col">
+    <div>
+      <div class="pipe-row"><span class="pipe-sym">|</span><span class="desc">pipe stdout to next cmd</span></div>
+      <div class="pipe-row"><span class="pipe-sym">&gt;</span><span class="desc">redirect stdout (overwrite)</span></div>
+      <div class="pipe-row"><span class="pipe-sym">&gt;&gt;</span><span class="desc">redirect stdout (append)</span></div>
+      <div class="pipe-row"><span class="pipe-sym">&lt;</span><span class="desc">redirect file to stdin</span></div>
+      <div class="pipe-row"><span class="pipe-sym">2&gt;</span><span class="desc">redirect stderr</span></div>
+      <div class="pipe-row"><span class="pipe-sym">2&gt;&amp;1</span><span class="desc">redirect stderr to stdout</span></div>
+      <div class="pipe-row"><span class="pipe-sym">&amp;&gt;</span><span class="desc">stdout+stderr to file</span></div>
+      <div class="pipe-row"><span class="pipe-sym">&amp;&amp;</span><span class="desc">run next if prev succeeded</span></div>
+      <div class="pipe-row"><span class="pipe-sym">||</span><span class="desc">run next if prev failed</span></div>
+      <div class="pipe-row"><span class="pipe-sym">;</span><span class="desc">run sequentially regardless</span></div>
+      <div class="pipe-row"><span class="pipe-sym">$()</span><span class="desc">command substitution</span></div>
+      <div class="pipe-row"><span class="pipe-sym">{}</span><span class="desc">brace expansion: {a,b,c}</span></div>
+      <div class="pipe-row"><span class="pipe-sym">!!</span><span class="desc">repeat last command</span></div>
+      <div class="pipe-row"><span class="pipe-sym">~</span><span class="desc">home directory shortcut</span></div>
+    </div>
+    <div class="rows">
+      <div class="row"><span class="cmd">history | grep cmd</span><span class="desc">search history</span></div>
+      <div class="row"><span class="cmd">Ctrl+R</span><span class="desc">reverse history search</span></div>
+      <div class="row"><span class="cmd">alias ll='ls -la'</span><span class="desc">create alias</span></div>
+      <div class="row"><span class="cmd">export VAR=val</span><span class="desc">set environment variable</span></div>
+      <div class="row"><span class="cmd">env</span><span class="desc">list all env variables</span></div>
+      <div class="row"><span class="cmd">printenv VAR</span><span class="desc">print specific variable</span></div>
+      <div class="row"><span class="cmd">source file</span><span class="desc">run in current shell</span></div>
+      <div class="row"><span class="cmd">set -e</span><span class="desc">exit on error (scripts)</span></div>
+      <div class="row"><span class="cmd">set -x</span><span class="desc">debug mode: print cmds</span></div>
+      <div class="row"><span class="cmd">trap 'cmd' EXIT</span><span class="desc">run cmd on exit/signal</span></div>
+      <div class="row"><span class="cmd">xargs -n1 cmd</span><span class="desc">pass lines as arguments</span></div>
+      <div class="row"><span class="cmd">tee file</span><span class="desc">split stdout to file+screen</span></div>
+      <div class="row"><span class="cmd">screen / tmux</span><span class="desc">terminal multiplexer</span></div>
+      <div class="row"><span class="cmd">watch -n2 cmd</span><span class="desc">repeat command every 2s</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- CRON -->
+<div class="section s-sys">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.4"/><path d="M6 3.5V6l1.5 1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    Cron &amp; Scheduling
+  </div>
+  <div class="sig-box">┌─ min(0-59) ─ hr(0-23) ─ day(1-31) ─ mon(1-12) ─ dow(0-7)<br>*    *          *          *            *           cmd</div>
+  <div class="rows">
+    <div class="row"><span class="cmd">crontab -e</span><span class="desc">edit user crontab</span></div>
+    <div class="row"><span class="cmd">crontab -l</span><span class="desc">list user crontab</span></div>
+    <div class="row"><span class="cmd">0 2 * * * cmd</span><span class="desc">daily at 02:00</span></div>
+    <div class="row"><span class="cmd">*/15 * * * * cmd</span><span class="desc">every 15 minutes</span></div>
+    <div class="row"><span class="cmd">0 9 * * 1 cmd</span><span class="desc">every Monday at 09:00</span></div>
+    <div class="row"><span class="cmd">@reboot cmd</span><span class="desc">on system startup</span></div>
+    <div class="row"><span class="cmd">at 10:30 tomorrow</span><span class="desc">one-time scheduled task</span></div>
+    <div class="row"><span class="cmd">atq / atrm</span><span class="desc">list / remove at jobs</span></div>
+  </div>
+</div>
+
+<!-- SHELL SCRIPTING -->
+<div class="section s-sh">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><path d="M1.5 2.5h9M1.5 5h5M1.5 7.5h7M1.5 10h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    Shell Scripting
+  </div>
+  <div class="sig-box">#!/bin/bash<br>VAR="value" ; echo $VAR ; ${VAR:-default}<br>if [ cond ]; then ...; fi<br>for x in list; do ...; done<br>while [ cond ]; do ...; done<br>func() { ...; }; func arg</div>
+  <div class="rows">
+    <div class="row"><span class="cmd">$# / $@</span><span class="desc">arg count / all arguments</span></div>
+    <div class="row"><span class="cmd">$0 / $?</span><span class="desc">script name / last exit code</span></div>
+    <div class="row"><span class="cmd">[ -f file ]</span><span class="desc">test: file exists</span></div>
+    <div class="row"><span class="cmd">[ -d dir ]</span><span class="desc">test: directory exists</span></div>
+    <div class="row"><span class="cmd">[ -z "$v" ]</span><span class="desc">test: string is empty</span></div>
+    <div class="row"><span class="cmd">[ "$a" = "$b" ]</span><span class="desc">test: string equality</span></div>
+    <div class="row"><span class="cmd">[[ $s =~ regex ]]</span><span class="desc">regex match (bash)</span></div>
+    <div class="row"><span class="cmd">$(( a + b ))</span><span class="desc">arithmetic expansion</span></div>
+    <div class="row"><span class="cmd">read -p "msg" VAR</span><span class="desc">read user input</span></div>
+    <div class="row"><span class="cmd">exit 0 / exit 1</span><span class="desc">exit success / failure</span></div>
+  </div>
+</div>
+
+<!-- KEYBOARD SHORTCUTS -->
+<div class="section s-sys">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><rect x="1" y="2" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M4 8l2-4 2 4M4.8 6.5h2.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Keyboard Shortcuts
+  </div>
+  <div class="rows">
+    <div class="row"><span class="cmd">Ctrl+C</span><span class="desc">interrupt / kill foreground</span></div>
+    <div class="row"><span class="cmd">Ctrl+Z</span><span class="desc">suspend to background</span></div>
+    <div class="row"><span class="cmd">Ctrl+D</span><span class="desc">end of input / logout</span></div>
+    <div class="row"><span class="cmd">Ctrl+L</span><span class="desc">clear screen</span></div>
+    <div class="row"><span class="cmd">Ctrl+A / E</span><span class="desc">go to line start / end</span></div>
+    <div class="row"><span class="cmd">Ctrl+W</span><span class="desc">delete word backward</span></div>
+    <div class="row"><span class="cmd">Ctrl+K</span><span class="desc">delete to end of line</span></div>
+    <div class="row"><span class="cmd">Ctrl+U</span><span class="desc">delete to start of line</span></div>
+    <div class="row"><span class="cmd">Ctrl+R</span><span class="desc">reverse history search</span></div>
+    <div class="row"><span class="cmd">Tab / Tab×2</span><span class="desc">autocomplete / show options</span></div>
+    <div class="row"><span class="cmd">Alt+.</span><span class="desc">insert last argument</span></div>
+  </div>
+</div>
+
+<!-- PERFORMANCE -->
+<div class="section s-proc">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><path d="M1 9l3-4 3 2 4-5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Performance &amp; Debug
+  </div>
+  <div class="rows">
+    <div class="row"><span class="cmd">time cmd</span><span class="desc">measure execution time</span></div>
+    <div class="row"><span class="cmd">sar -u 1 5</span><span class="desc">CPU usage every 1s × 5</span></div>
+    <div class="row"><span class="cmd">iostat -x 1</span><span class="desc">I/O stats per device</span></div>
+    <div class="row"><span class="cmd">iotop</span><span class="desc">I/O usage by process</span></div>
+    <div class="row"><span class="cmd">nethogs</span><span class="desc">bandwidth per process</span></div>
+    <div class="row"><span class="cmd">iftop</span><span class="desc">network usage by host</span></div>
+    <div class="row"><span class="cmd">perf stat cmd</span><span class="desc">hardware perf counters</span></div>
+    <div class="row"><span class="cmd">strace -p PID</span><span class="desc">trace syscalls of process</span></div>
+    <div class="row"><span class="cmd">valgrind cmd</span><span class="desc">memory error detector</span></div>
+    <div class="row"><span class="cmd">gdb prog</span><span class="desc">GNU debugger</span></div>
+    <div class="row"><span class="cmd">ltrace cmd</span><span class="desc">trace library calls</span></div>
+    <div class="row"><span class="cmd">lsof +D /dir</span><span class="desc">files open in directory</span></div>
+  </div>
+</div>
+
+<!-- SIGNALS -->
+<div class="section s-proc">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><path d="M2 6h2l2-3 2 6 2-3h1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Signals Reference
+  </div>
+  <div class="rows">
+    <div class="row"><span class="cmd">kill -l</span><span class="desc">list all signals</span></div>
+    <div class="row"><span class="cmd" style="color:#922020">SIGHUP (1)</span><span class="desc">hangup / reload config</span></div>
+    <div class="row"><span class="cmd" style="color:#922020">SIGINT (2)</span><span class="desc">keyboard interrupt (Ctrl+C)</span></div>
+    <div class="row"><span class="cmd" style="color:#922020">SIGQUIT (3)</span><span class="desc">quit with core dump</span></div>
+    <div class="row"><span class="cmd" style="color:#922020">SIGKILL (9)</span><span class="desc">force kill (cannot ignore)</span></div>
+    <div class="row"><span class="cmd" style="color:#922020">SIGTERM (15)</span><span class="desc">graceful termination</span></div>
+    <div class="row"><span class="cmd" style="color:#922020">SIGSTOP (19)</span><span class="desc">pause (cannot ignore)</span></div>
+    <div class="row"><span class="cmd" style="color:#922020">SIGCONT (18)</span><span class="desc">resume stopped process</span></div>
+    <div class="row"><span class="cmd" style="color:#922020">SIGUSR1 (10)</span><span class="desc">user-defined signal 1</span></div>
+    <div class="row"><span class="cmd" style="color:#922020">SIGUSR2 (12)</span><span class="desc">user-defined signal 2</span></div>
+  </div>
+</div>
+
+<!-- ENV & PATHS -->
+<div class="section s-sys">
+  <div class="sh">
+    <svg viewBox="0 0 12 12" fill="none"><path d="M2 4h8M2 7l2-2 2 4 2-3 2 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Environment &amp; Paths
+  </div>
+  <div class="rows">
+    <div class="row"><span class="cmd">echo $PATH</span><span class="desc">print PATH variable</span></div>
+    <div class="row"><span class="cmd">export PATH=$PATH:/new</span><span class="desc">append to PATH</span></div>
+    <div class="row"><span class="cmd">which cmd</span><span class="desc">find cmd in PATH</span></div>
+    <div class="row"><span class="cmd">whereis cmd</span><span class="desc">binary + man + source</span></div>
+    <div class="row"><span class="cmd">type cmd</span><span class="desc">alias/function/binary?</span></div>
+    <div class="row"><span class="cmd">env -i cmd</span><span class="desc">run cmd with empty env</span></div>
+    <div class="row"><span class="cmd">~/.bashrc</span><span class="desc">interactive bash config</span></div>
+    <div class="row"><span class="cmd">~/.bash_profile</span><span class="desc">login shell config</span></div>
+    <div class="row"><span class="cmd">/etc/environment</span><span class="desc">system-wide env vars</span></div>
+    <div class="row"><span class="cmd">/etc/profile.d/</span><span class="desc">system-wide shell init scripts</span></div>
+    <div class="row"><span class="cmd">man cmd</span><span class="desc">manual page for command</span></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+function showPkg(id, tab) {
+  document.querySelectorAll('.pkg-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.pkg-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('pkg-'+id).classList.add('active');
+  tab.classList.add('active');
+}
+</script>
+</body>
+</html>
